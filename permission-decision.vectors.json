@@ -1,0 +1,174 @@
+{
+  "allow": {
+    "valid": [
+      {
+        "name": "allow-minimal",
+        "data": { "behavior": "allow" }
+      },
+      {
+        "name": "allow-with-updatedInput",
+        "data": {
+          "behavior": "allow",
+          "updatedInput": { "command": "npm test -- --watch=false" },
+          "decisionReason": { "type": "hook", "hookName": "PreToolUse:Bash" }
+        }
+      },
+      {
+        "name": "allow-with-feedback-and-contentBlocks",
+        "data": {
+          "behavior": "allow",
+          "updatedInput": { "command": "npm test" },
+          "userModified": false,
+          "acceptFeedback": "先跑 unit tests",
+          "contentBlocks": [
+            {
+              "type": "image",
+              "source": {
+                "type": "base64",
+                "media_type": "image/png",
+                "data": "AAAA"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "name": "allow-should-not-have-message",
+        "data": { "behavior": "allow", "message": "not allowed here" }
+      },
+      {
+        "name": "allow-invalid-extra-field",
+        "data": { "behavior": "allow", "foo": 123 }
+      },
+      {
+        "name": "allow-invalid-behavior",
+        "data": { "behavior": "ALLOW" }
+      }
+    ]
+  },
+  "ask": {
+    "valid": [
+      {
+        "name": "ask-minimal",
+        "data": { "behavior": "ask", "message": "Need confirmation" }
+      },
+      {
+        "name": "ask-with-updatedInput-and-reason",
+        "data": {
+          "behavior": "ask",
+          "message": "Need confirmation",
+          "updatedInput": { "command": "npm test -- --watch=false" },
+          "decisionReason": { "type": "hook", "hookName": "PreToolUse:Bash" }
+        }
+      },
+      {
+        "name": "ask-with-contentBlocks",
+        "data": {
+          "behavior": "ask",
+          "message": "Please review screenshot",
+          "contentBlocks": [
+            {
+              "type": "image",
+              "source": {
+                "type": "base64",
+                "media_type": "image/png",
+                "data": "BBBB"
+              }
+            }
+          ],
+          "pendingClassifierCheck": {
+            "command": "npm test",
+            "cwd": "/repo",
+            "descriptions": ["run tests"]
+          }
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "name": "ask-missing-message",
+        "data": { "behavior": "ask" }
+      },
+      {
+        "name": "ask-should-not-have-acceptFeedback",
+        "data": {
+          "behavior": "ask",
+          "message": "Need confirmation",
+          "acceptFeedback": "nope"
+        }
+      },
+      {
+        "name": "ask-should-not-have-userModified",
+        "data": {
+          "behavior": "ask",
+          "message": "Need confirmation",
+          "userModified": true
+        }
+      }
+    ]
+  },
+  "deny": {
+    "valid": [
+      {
+        "name": "deny-minimal-required",
+        "data": {
+          "behavior": "deny",
+          "message": "Denied by policy",
+          "decisionReason": { "type": "rule", "rule": { "source": "userSettings" } }
+        }
+      },
+      {
+        "name": "deny-with-toolUseID",
+        "data": {
+          "behavior": "deny",
+          "message": "Denied by hook",
+          "decisionReason": { "type": "hook", "hookName": "PreToolUse:Bash" },
+          "toolUseID": "toolu_001"
+        }
+      },
+      {
+        "name": "deny-with-other-reason-shape",
+        "data": {
+          "behavior": "deny",
+          "message": "Denied",
+          "decisionReason": { "type": "other", "reason": "manual reject" }
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "name": "deny-missing-decisionReason",
+        "data": { "behavior": "deny", "message": "Denied" }
+      },
+      {
+        "name": "deny-should-not-have-updatedInput",
+        "data": {
+          "behavior": "deny",
+          "message": "Denied",
+          "decisionReason": { "type": "rule" },
+          "updatedInput": { "command": "echo hi" }
+        }
+      },
+      {
+        "name": "deny-should-not-have-contentBlocks",
+        "data": {
+          "behavior": "deny",
+          "message": "Denied",
+          "decisionReason": { "type": "rule" },
+          "contentBlocks": [
+            {
+              "type": "image",
+              "source": {
+                "type": "base64",
+                "media_type": "image/png",
+                "data": "CCCC"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
