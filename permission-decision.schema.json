@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/permission-decision.schema.json",
+  "title": "PermissionDecision",
+  "type": "object",
+  "required": ["behavior"],
+  "properties": {
+    "behavior": {
+      "type": "string",
+      "enum": ["allow", "ask", "deny"]
+    },
+    "message": { "type": "string" },
+    "updatedInput": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "userModified": { "type": "boolean" },
+    "decisionReason": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "toolUseID": { "type": "string" },
+    "acceptFeedback": { "type": "string" },
+    "contentBlocks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ContentBlockParam" }
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "blockedPath": { "type": "string" },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "isBashSecurityCheckForMisparsing": { "type": "boolean" },
+    "pendingClassifierCheck": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "behavior": { "const": "allow" } },
+        "required": ["behavior"]
+      },
+      "then": {
+        "required": ["behavior"],
+        "properties": {
+          "behavior": { "const": "allow" }
+        },
+        "not": { "required": ["message"] }
+      }
+    },
+    {
+      "if": {
+        "properties": { "behavior": { "const": "ask" } },
+        "required": ["behavior"]
+      },
+      "then": {
+        "required": ["behavior", "message"],
+        "properties": {
+          "behavior": { "const": "ask" }
+        },
+        "not": {
+          "anyOf": [
+            { "required": ["userModified"] },
+            { "required": ["acceptFeedback"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "behavior": { "const": "deny" } },
+        "required": ["behavior"]
+      },
+      "then": {
+        "required": ["behavior", "message", "decisionReason"],
+        "properties": {
+          "behavior": { "const": "deny" }
+        },
+        "not": {
+          "anyOf": [
+            { "required": ["updatedInput"] },
+            { "required": ["suggestions"] },
+            { "required": ["blockedPath"] },
+            { "required": ["metadata"] },
+            { "required": ["pendingClassifierCheck"] },
+            { "required": ["acceptFeedback"] },
+            { "required": ["contentBlocks"] }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ContentBlockParam": {
+      "description": "Anthropic content block (text/image/tool_result/etc).",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "unevaluatedProperties": false
+}
